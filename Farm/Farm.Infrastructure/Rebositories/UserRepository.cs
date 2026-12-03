@@ -22,17 +22,17 @@ namespace Farm.Infrastructure.Rebositories
 
         public async Task<User?> FindAdminByUsernameOrEmailAsync(string email, string userName, CancellationToken cancellationToken = default)
         {
-            return await context.Users.FirstOrDefaultAsync(u => (u.Email == email || u.UserName == userName) && u.Role == "Admin", cancellationToken);
+            return await context.Users.AsNoTracking().FirstOrDefaultAsync(u => (u.Email == email || u.UserName == userName) && u.Role == "Admin", cancellationToken);
         }
 
         public async Task<User?> FindByUsernameOrEmailAsync(string email, string userName, CancellationToken cancellationToken = default)
         {
-            return await context.Users.FirstOrDefaultAsync(u => u.Email == email || u.UserName == userName, cancellationToken);
+            return await context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Email == email || u.UserName == userName, cancellationToken);
         }
 
         public async Task<IEnumerable<Guid>> GetFarmerUserAsync(CancellationToken cancellationToken = default)
         {
-            return await context.Users.Where(u => u.Role == "Farmer").Select(u => u.Id).ToListAsync(cancellationToken);
+            return await context.Users.Where(u => u.Role == "Farmer").AsNoTracking().Select(u => u.Id).ToListAsync(cancellationToken);
         }
     }
 }

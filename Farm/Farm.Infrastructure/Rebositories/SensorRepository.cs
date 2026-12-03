@@ -24,12 +24,12 @@ namespace Farm.Infrastructure.Rebositories
 
         public async Task<IEnumerable<AlertsLog>> GetAlertLogsAsync(CancellationToken cancellationToken = default)
         {
-            return await context.AlertsLogs.Include(a => a.Sensor).Include(a => a.Field).ThenInclude(f => f.AFarm).ToListAsync(cancellationToken);
+            return await context.AlertsLogs.Include(a => a.Sensor).Include(a => a.Field).ThenInclude(f => f.AFarm).AsNoTracking().ToListAsync(cancellationToken);
         }
 
         public async Task<IEnumerable<AFarm>> GetFarmWithFieldWithSensorsAsync(CancellationToken cancellationToken = default)
         {
-            return await context.AFarms.Include(f => f.Fields).ThenInclude(f => f.Sensors).ToListAsync(cancellationToken);
+            return await context.AFarms.Include(f => f.Fields).ThenInclude(f => f.Sensors).AsNoTracking().ToListAsync(cancellationToken);
         }
 
         public async Task<IEnumerable<Sensor>> GetSensorWithReadingByFaildIdAsync(Guid fieldId, DateTime? from, DateTime? to, CancellationToken cancellationToken = default)
@@ -41,6 +41,7 @@ namespace Farm.Infrastructure.Rebositories
             var sensors = await context.Sensors.Include(s => s.Readings)
                 .Where(s => s.FieldId == fieldId && !s.IsDeleted &&
                             s.Readings.Any(r => r.ReadingTimestamp >= from && r.ReadingTimestamp <= to))
+                .AsNoTracking()
                 .ToListAsync(cancellationToken);
 
             foreach (var sensor in sensors)

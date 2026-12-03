@@ -19,10 +19,10 @@ namespace Farm.Infrastructure.Repositories
         }
 
         public virtual async Task<T?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
-        => await _dbSet.FirstOrDefaultAsync(e => e.Id == id && e.IsDeleted == false, cancellationToken);
+        => await _dbSet.AsNoTracking().FirstOrDefaultAsync(e => e.Id == id && e.IsDeleted == false, cancellationToken);
 
         public virtual async Task<IEnumerable<T>> GetAllAsync(CancellationToken cancellationToken = default)
-            => await _dbSet.Where(t => t.IsDeleted == false).ToListAsync(cancellationToken);
+            => await _dbSet.Where(t => t.IsDeleted == false).AsNoTracking().ToListAsync(cancellationToken);
 
         public virtual async Task<PagedResult<T>> GetPagedAsync(QueryParameters parameters, CancellationToken cancellationToken = default)
         {
@@ -31,6 +31,7 @@ namespace Farm.Infrastructure.Repositories
             var items = await query
                 .Skip((parameters.PageNumber - 1) * parameters.PageSize)
                 .Take(parameters.PageSize)
+                .AsNoTracking()
                 .ToListAsync(cancellationToken);
 
             return new PagedResult<T>

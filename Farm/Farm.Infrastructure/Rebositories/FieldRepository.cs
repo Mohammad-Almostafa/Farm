@@ -43,6 +43,7 @@ namespace Farm.Infrastructure.Rebositories
             var items = await query
                 .Skip((parameters.PageNumber - 1) * parameters.PageSize)
                 .Take(parameters.PageSize)
+                .AsNoTracking()
                 .ToListAsync(cancellationToken);
 
             foreach (var farm in items)
@@ -95,6 +96,7 @@ namespace Farm.Infrastructure.Rebositories
             var items = await query
                 .Skip((parameters.PageNumber - 1) * parameters.PageSize)
                 .Take(parameters.PageSize)
+                .AsNoTracking()
                 .ToListAsync(cancellationToken);
 
             return new PagedResult<AFarm>
@@ -107,17 +109,17 @@ namespace Farm.Infrastructure.Rebositories
         public async Task<bool> IsAreaOfFaildEnough(Guid farmId, double newArea, CancellationToken cancellationToken = default)
         {
             return  (await context.Fields.Where(f => f.AFarmId == farmId)
-                                 .SumAsync(f => f.Area,cancellationToken) + newArea > await context.AFarms.Where(f => f.Id == farmId).Select(f => f.Area).FirstOrDefaultAsync(cancellationToken));
+                                 .SumAsync(f => f.Area,cancellationToken) + newArea > await context.AFarms.Where(f => f.Id == farmId).AsNoTracking().Select(f => f.Area).FirstOrDefaultAsync(cancellationToken));
         }
 
         public async Task<IEnumerable<AFarm>> GetAllFarmWithFildsAsync(CancellationToken cancellationToken = default)
         {
-            return await context.AFarms.Include(f => f.Fields).ThenInclude(f => f.Crop).Where(t => t.IsDeleted == false).ToListAsync(cancellationToken);
+            return await context.AFarms.Include(f => f.Fields).ThenInclude(f => f.Crop).Where(t => t.IsDeleted == false).AsNoTracking().ToListAsync(cancellationToken);
         }
 
         public async Task<IEnumerable<Field>> GetAllFielsWithFarmsAsync(CancellationToken cancellationToken = default)
         {
-            return await context.Fields.Include(f => f.AFarm).Where(t => t.IsDeleted == false).OrderBy(f => f.AFarm.Name).ToListAsync(cancellationToken);
+            return await context.Fields.Include(f => f.AFarm).Where(t => t.IsDeleted == false).OrderBy(f => f.AFarm.Name).AsNoTracking().ToListAsync(cancellationToken);
         }
     }
 }

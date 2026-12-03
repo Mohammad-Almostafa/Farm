@@ -18,12 +18,12 @@ namespace Farm.Infrastructure.Rebositories
 
         public async Task<Crop_Ref?> AddCropRefAsync(Crop_Ref entity, CancellationToken cancellationToken = default)
         {
-            var cropRef = await context.Crop_Refs.FirstOrDefaultAsync(c => c.Name == entity.Name &&
+            var cropRef = await context.Crop_Refs.AsNoTracking().FirstOrDefaultAsync(c => c.Name == entity.Name &&
                                                        c.Yield == entity.Yield &&
                                                        c.Variety_Refs.Any() &&
                                                        c.Season == entity.Season, cancellationToken);
 
-            var variety = await context.Crop_Refs.FirstOrDefaultAsync(c => c.Name == entity.Name &&
+            var variety = await context.Crop_Refs.AsNoTracking().FirstOrDefaultAsync(c => c.Name == entity.Name &&
                                                        c.Yield == entity.Yield &&
                                                        !c.Variety_Refs.Any() &&
                                                        c.Season == entity.Season, cancellationToken);
@@ -52,12 +52,12 @@ namespace Farm.Infrastructure.Rebositories
 
         public async Task<IEnumerable<Crop_Ref>> GetAllCropRefAsync(CancellationToken cancellationToken = default)
         {
-            return await context.Crop_Refs.Include(c => c.Variety_Refs).ToListAsync(cancellationToken);
+            return await context.Crop_Refs.Include(c => c.Variety_Refs).AsNoTracking().ToListAsync(cancellationToken);
         }
 
         public async Task<Crop_Ref?> GetCropRefByIdAsync(Guid id, CancellationToken cancellationToken = default)
         {
-            return await context.Crop_Refs.Include(c => c.Variety_Refs).FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
+            return await context.Crop_Refs.Include(c => c.Variety_Refs).AsNoTracking().FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
         }
         
         public async Task<PagedResult<Crop>> SearchAsync(string? searchTerm, QueryParameters parameters, CancellationToken cancellationToken = default)
@@ -99,6 +99,7 @@ namespace Farm.Infrastructure.Rebositories
             var items = await query
                 .Skip((parameters.PageNumber - 1) * parameters.PageSize)
                 .Take(parameters.PageSize)
+                .AsNoTracking()
                 .ToListAsync(cancellationToken);
 
             return new PagedResult<Crop>
@@ -110,7 +111,7 @@ namespace Farm.Infrastructure.Rebositories
 
         public override Task<Crop?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
         {
-            return context.Crops.Include(c => c.Field).ThenInclude(f => f.AFarm).FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
+            return context.Crops.Include(c => c.Field).ThenInclude(f => f.AFarm).AsNoTracking().FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
         }
 
         public async Task<List<CropDistributionDto>> GetCropDistributionByFarmIdAsync(Guid farmId, CancellationToken cancellationToken = default)
@@ -123,12 +124,13 @@ namespace Farm.Infrastructure.Rebositories
                     Name = g.Key,
                     Value = g.Sum(f => f.Area) // ✅ مجموع مساحات الحقول لكل محصول
                 })
+                .AsNoTracking()
                 .ToListAsync(cancellationToken);
         }
 
         public async Task<IEnumerable<Crop>> GetAllCropWithFieldAndFarmAsync(CancellationToken cancellationToken = default)
         {
-            return await context.Crops.Include(c => c.Field).ThenInclude(f => f.AFarm).Where(c => c.IsDeleted == false).ToListAsync(cancellationToken);
+            return await context.Crops.Include(c => c.Field).ThenInclude(f => f.AFarm).Where(c => c.IsDeleted == false).AsNoTracking().ToListAsync(cancellationToken);
         }
 
         public class CropDistributionDto

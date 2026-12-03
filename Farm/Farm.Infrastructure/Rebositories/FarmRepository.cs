@@ -18,14 +18,14 @@ namespace Farm.Infrastructure.Rebositories
         
         public async Task<IEnumerable<AFarm?>> GetByUserIdAsync(Guid userId, CancellationToken cancellationToken = default)
         {
-            return await context.AFarms.Where(f => f.OwnerId == userId && f.IsDeleted == false).ToListAsync(cancellationToken);
+            return await context.AFarms.Where(f => f.OwnerId == userId && f.IsDeleted == false).AsNoTracking().ToListAsync(cancellationToken);
         }
 
         public async Task<IEnumerable<AFarm?>> GetNearByFarmsAsync(decimal latitude, decimal longitude, double radiusKm = 10, CancellationToken cancellationToken = default)
         {
             return await context.AFarms.Where(f => Math.Pow(69.1 * (double)(f.Latitude - latitude), 2) +
                                                    Math.Pow(69.1 * (double)(longitude - f.Longitude) * Math.Cos((double)f.Latitude / 57.3), 2)
-                                                   < Math.Pow(radiusKm / 1.609, 2) && f.IsDeleted == false).ToListAsync(cancellationToken);
+                                                   < Math.Pow(radiusKm / 1.609, 2) && f.IsDeleted == false).AsNoTracking().ToListAsync(cancellationToken);
         }
 
         public Task<bool> IsFarmExistAsync(decimal Latitude, decimal Longitude, CancellationToken cancellationToken = default)
@@ -40,6 +40,7 @@ namespace Farm.Infrastructure.Rebositories
             var items = await query
                 .Skip((parameters.PageNumber - 1) * parameters.PageSize)
                 .Take(parameters.PageSize)
+                .AsNoTracking()
                 .ToListAsync(cancellationToken);
 
             return new PagedResult<AFarm>
@@ -84,6 +85,7 @@ namespace Farm.Infrastructure.Rebositories
             var items = await query
                 .Skip((parameters.PageNumber - 1) * parameters.PageSize)
                 .Take(parameters.PageSize)
+                .AsNoTracking()
                 .ToListAsync(cancellationToken);
 
             return new PagedResult<AFarm>
@@ -97,12 +99,12 @@ namespace Farm.Infrastructure.Rebositories
         {
             return await context.AFarms
                 .Include(f => f.Fields).ThenInclude(f => f.Sensors)
-                .Include(f => f.Fields).ThenInclude(f => f.ActionableTasks).FirstOrDefaultAsync(f => f.Id == Id, cancellationToken);
+                .Include(f => f.Fields).ThenInclude(f => f.ActionableTasks).AsNoTracking().FirstOrDefaultAsync(f => f.Id == Id, cancellationToken);
         }
 
         public async Task<IEnumerable<AFarm?>> GetAllFarmsWithOwnerAsync(CancellationToken cancellationToken = default)
         {
-            return await context.AFarms.Include(f => f.Owner).Where(f => f.IsDeleted == false).OrderBy(f => f.OwnerId).ToListAsync(cancellationToken);
+            return await context.AFarms.Include(f => f.Owner).Where(f => f.IsDeleted == false).OrderBy(f => f.OwnerId).AsNoTracking().ToListAsync(cancellationToken);
         }
     }
 }
