@@ -13,7 +13,8 @@ using System.Text;
 Log.Logger = new LoggerConfiguration()
                         .MinimumLevel.Debug()
                         .WriteTo.Console()
-                        .WriteTo.File("G:/ßæÑÓ Csharp/1000 programer/Farm/Farm", rollingInterval: RollingInterval.Month)
+                        .WriteTo.File("logs/farm-.log", rollingInterval: RollingInterval.Month)
+                        //.WriteTo.File("G:/ßæÑÓ Csharp/1000 programer/Farm/Farm", rollingInterval: RollingInterval.Month)
                         .CreateLogger();
 
 var builder = WebApplication.CreateBuilder(args);
@@ -168,3 +169,5 @@ using (var scoup = app.Services.CreateScope())
 app.MapHub<SensorHub>("/sensorHub");
 
 app.Run();
+
+public partial class Program { }

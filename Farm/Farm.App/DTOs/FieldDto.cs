@@ -8,7 +8,7 @@ namespace Farm.App.DTOs
 
         public double Area { get; set; }
 
-        public bool IsPasture { get; set; }
+        public bool IsPasture { get; set; } = true;
 
         public string Location { get; set; }//North, North-West, West, South-West, South, South-East, East, North-East, Mid
 
