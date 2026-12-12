@@ -34,7 +34,7 @@ jobs:
           cache-dependency-path: 'Farm/Farm.UI/Farm/package-lock.json'
       - name: Install dependencies
         working-directory: Farm/Farm.UI/Farm
-        run: npm ci
+        run: npm ci --legacy-peer-deps
       - name: Build (Production)
         working-directory: Farm/Farm.UI/Farm
         run: npm run build -- --configuration production
