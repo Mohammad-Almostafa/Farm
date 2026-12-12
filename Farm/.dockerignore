@@ -1,0 +1,15 @@
+**/bin
+**/obj
+**/node_modules
+.vs/
+.vscode/
+*.user
+*.suo
+logs/
+**/TestResults
+.git/
+.github/
+.env
+docker-compose.yml
+Dockerfile
+Fram.Test
